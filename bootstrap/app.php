@@ -3,7 +3,6 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,16 +11,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-    $middleware->web(append: [
-        \App\Http\Middleware\SetLocale::class,
-    ]);
+        $middleware->web(append: [
+            \App\Http\Middleware\SetLocale::class,
+        ]);
 
-    $middleware->alias([
-        'role' => \App\Http\Middleware\EnsureRole::class,
-    ]);
-})
-    ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
+        $middleware->alias([
+            'role' => \App\Http\Middleware\EnsureRole::class,
+            'plan.feature' => \App\Http\Middleware\EnsurePlanFeature::class,
+        ]);
+    })
+    ->withExceptions(function (Exceptions $exceptions) {
+        //
     })->create();
